@@ -33,7 +33,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                                     <span class="card-hint">4 servings</span>
                                 </div>
                                 <div class="card-body card-body--flush">
-                                    <table class="table">
+                                    <table class="table table--ingredients">
                                         <thead>
                                             <tr>
                                                 <th class="col-amount">Amount</th>

@@ -100,7 +100,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                                 </div>
                             </div>
                             <div class="card-body card-body--flush">
-                                <table class="table">
+                                <table class="table table--pantry">
                                     <thead>
                                         <tr>
                                             <th class="col-check"><input type="checkbox" aria-label="Select all items"></th>

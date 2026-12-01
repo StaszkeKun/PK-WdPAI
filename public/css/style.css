@@ -22,6 +22,14 @@
    .meta-line, .media, .icon-btn, .search-lg, .pills, .toggle, .hero-card,
    .recipe-grid, .sidebar-card.
 
+   RESPONSIVE BY DEFAULT
+   The sidebar collapses into a fixed bottom bar below 960px and two-column
+   layouts stack. Below 720px page headers stack, the sidebar becomes a
+   bottom bar and the pantry/ingredient tables (.table--pantry,
+   .table--ingredients) turn into cards. Because the shell, the top bar and
+   the bottom bar all live in partials, a new page gets the behaviour for
+   free with the three require lines above.
+
    Photos are placeholders only: .media is used for dish images, never for
    ingredients or other list rows.
    ========================================================================== */
@@ -180,6 +188,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 
@@ -404,6 +413,73 @@ input[type="checkbox"] {
     font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: 0.04em;
+}
+
+/* --- Mobile bottom navigation (hidden on desktop) ----------------------- */
+.mobile-nav {
+    display: none;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    align-items: stretch;
+    padding: 0.4rem 0.3rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+    background-color: var(--clr-surface);
+    border-top: 1px solid var(--clr-border);
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.2rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem 0.1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.5625rem;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--clr-text-muted);
+}
+
+.mobile-nav-item.is-active {
+    color: var(--clr-primary);
+    font-weight: 600;
+}
+
+.mobile-nav-item--muted {
+    cursor: default;
+}
+
+.mobile-nav-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.mobile-nav-item svg {
+    width: 18px;
+    height: 18px;
+}
+
+.mobile-nav-count {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    display: grid;
+    place-items: center;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: var(--radius-pill);
+    background-color: var(--clr-primary-soft);
+    color: var(--clr-primary);
+    font-size: 0.5rem;
+    font-weight: 700;
 }
 
 /* --- Content area ------------------------------------------------------- */
@@ -1663,3 +1739,421 @@ input[type="checkbox"] {
 .mt-5 {
     margin-top: var(--sp-5);
 }
+
+/* ==========================================================================
+   18. Responsive
+   --------------------------------------------------------------------------
+   Desktop keeps the sidebar. Below 960px the sidebar becomes a fixed bottom
+   bar and two-column layouts stack. Below 720px the tables turn into cards,
+   the page header stacks and the recipe grids collapse to one column.
+   New pages built with layout-start/layout-end inherit all of this.
+   ========================================================================== */
+
+/* --- Tablet: bottom navigation instead of the sidebar ------------------- */
+@media (max-width: 960px) {
+    .sidebar {
+        display: none;
+    }
+
+    .mobile-nav {
+        display: flex;
+    }
+
+    .topbar {
+        padding: 0 var(--sp-4);
+    }
+
+    .page-inner {
+        padding: 1.5rem 1.5rem 6rem;
+    }
+
+    .split,
+    .split--wide {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipe-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* --- Phones ------------------------------------------------------------- */
+@media (max-width: 720px) {
+    .topbar {
+        height: 62px;
+        padding: 0 var(--sp-3);
+    }
+
+    .topbar-date {
+        display: none;
+    }
+
+    .brand {
+        gap: 0.35rem;
+    }
+
+    .brand-mark {
+        width: 26px;
+        height: 26px;
+    }
+
+    .brand-mark svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .brand-name {
+        font-size: 1.4rem;
+    }
+
+    .brand-tagline {
+        padding-top: 0.15rem;
+        font-size: 0.625rem;
+    }
+
+    .avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .page-inner {
+        padding: 1.25rem 1rem 6rem;
+    }
+
+    .page-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--sp-4);
+    }
+
+    .page-actions {
+        margin-top: 0;
+    }
+
+    .page-actions .btn {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 1.9rem;
+    }
+
+    .page-title--xl {
+        font-size: 2.2rem;
+    }
+
+    .page-sub {
+        font-size: var(--fs-sm);
+    }
+
+    /* Stats stay in one row, more compact */
+    .stats {
+        gap: var(--sp-2);
+    }
+
+    .stat {
+        gap: var(--sp-2);
+        padding: var(--sp-3);
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .stat-label {
+        font-size: 0.5625rem;
+        letter-spacing: 0.04em;
+    }
+
+    .stat-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .stat-icon svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    /* Recommendation bar stacks its action below the copy */
+    .recipe-banner {
+        flex-wrap: wrap;
+        padding: var(--sp-4);
+    }
+
+    .recipe-banner-text {
+        flex: 1;
+    }
+
+    .recipe-banner .btn {
+        order: 3;
+        width: 100%;
+    }
+
+    /* Cards and toolbars */
+    .card-head {
+        padding: var(--sp-4);
+    }
+
+    .card-tools {
+        width: 100%;
+    }
+
+    .search-inline {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Generic fallback: tables without a stacked mobile variant scroll */
+    .card-body--flush {
+        overflow-x: auto;
+    }
+
+    .table:not(.table--pantry):not(.table--ingredients) {
+        min-width: 560px;
+    }
+
+    .split,
+    .split--wide {
+        gap: var(--sp-3);
+    }
+
+    /* Recipes screen */
+    .hero-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-media {
+        min-height: 220px;
+    }
+
+    .hero-media .media {
+        border-right: 0;
+        border-bottom: 1px solid var(--clr-border);
+    }
+
+    .hero-body {
+        padding: var(--sp-5);
+    }
+
+    .hero-title {
+        font-size: 1.6rem;
+    }
+
+    .filter-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--sp-3);
+    }
+
+    .recipe-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .search-lg {
+        height: 48px;
+        padding: 0 var(--sp-4);
+    }
+
+    .search-lg input {
+        font-size: var(--fs-base);
+    }
+
+    .search-lg kbd {
+        display: none;
+    }
+
+    .section-title {
+        font-size: var(--fs-md);
+    }
+
+    .page-footnote {
+        margin-top: var(--sp-5);
+        font-size: var(--fs-xs);
+    }
+
+    .mobile-nav-item {
+        font-size: 0.5rem;
+    }
+
+    .mobile-nav-item svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    /* Pantry table -> stacked rows */
+    .table--pantry thead {
+        display: none;
+    }
+
+    .table--pantry,
+    .table--pantry tbody {
+        display: block;
+    }
+
+    .table--pantry tr {
+        position: relative;
+        display: block;
+        padding: var(--sp-4) var(--sp-4) var(--sp-4) 2.6rem;
+        border-bottom: 1px solid var(--clr-border);
+    }
+
+    .table--pantry td {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .table--pantry td:first-child,
+    .table--pantry td:last-child {
+        padding: 0;
+    }
+
+    .table--pantry td:first-child {
+        position: absolute;
+        top: 1.15rem;
+        left: var(--sp-4);
+        width: auto;
+    }
+
+    .table--pantry td:nth-child(2) {
+        padding-right: 2rem;
+    }
+
+    .table--pantry td:nth-child(3),
+    .table--pantry td:nth-child(4),
+    .table--pantry td:nth-child(5) {
+        display: inline;
+        font-size: var(--fs-xs);
+        color: var(--clr-text-muted);
+    }
+
+    .table--pantry td:nth-child(4)::before,
+    .table--pantry td:nth-child(5)::before {
+        content: "·";
+        margin: 0 0.35rem;
+        color: var(--clr-border-strong);
+    }
+
+    .table--pantry td:nth-child(6) {
+        margin-top: var(--sp-2);
+    }
+
+    .table--pantry td:nth-child(7) {
+        position: absolute;
+        top: var(--sp-3);
+        right: var(--sp-3);
+        width: auto;
+    }
+
+    .table--pantry tbody tr:hover {
+        background-color: transparent;
+    }
+
+    .table--pantry .row--attention,
+    .table--pantry .row--attention:hover {
+        background-color: var(--clr-danger-soft);
+    }
+
+    .table--pantry .row--attention td,
+    .table--pantry .row--attention:hover td {
+        background-color: transparent;
+    }
+
+    /* Ingredient table -> stacked rows */
+    .table--ingredients thead {
+        display: none;
+    }
+
+    .table--ingredients,
+    .table--ingredients tbody {
+        display: block;
+    }
+
+    .table--ingredients tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.15rem 0.5rem;
+        padding: 0.75rem var(--sp-4);
+        border-bottom: 1px solid var(--clr-border);
+    }
+
+    .table--ingredients td {
+        padding: 0;
+        border: 0;
+    }
+
+    .table--ingredients td:first-child,
+    .table--ingredients td:last-child {
+        padding: 0;
+    }
+
+    .table--ingredients td:nth-child(2) {
+        order: 1;
+        flex: 1;
+    }
+
+    .table--ingredients td:nth-child(1) {
+        order: 2;
+    }
+
+    .table--ingredients td:nth-child(3) {
+        order: 3;
+        flex: 1 0 100%;
+        font-size: var(--fs-xs);
+    }
+
+    .table--ingredients .row--attention,
+    .table--ingredients .row--attention:hover {
+        background-color: var(--clr-danger-soft);
+    }
+
+    .table--ingredients .row--attention td,
+    .table--ingredients .row--attention:hover td {
+        background-color: transparent;
+    }
+
+    .table--pantry tbody tr:last-child,
+    .table--ingredients tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .error-page {
+        min-height: auto;
+        padding: var(--sp-5) 0;
+    }
+
+    .error-card {
+        padding: var(--sp-5);
+    }
+}
+
+/* --- Very small phones -------------------------------------------------- */
+@media (max-width: 480px) {
+    .stat-icon {
+        display: none;
+    }
+
+    .mobile-nav-item {
+        font-size: 0.46875rem;
+    }
+
+    .mobile-nav-item svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .topbar {
+        gap: var(--sp-2);
+    }
+
+    .topbar-meta {
+        gap: var(--sp-2);
+    }
+
+    .search-inline {
+        flex: 1 1 100%;
+    }
+}
+
