@@ -2481,3 +2481,188 @@ input[type="checkbox"] {
     }
 }
 
+
+/* ==========================================================================
+   22. Auth pages (login / register)
+   Standalone centred card layout reusing the shared design tokens.
+   ========================================================================== */
+.auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--sp-5);
+    background-color: var(--clr-canvas);
+    background-image: radial-gradient(
+        circle at 20% 10%,
+        var(--clr-primary-soft) 0%,
+        transparent 55%
+    );
+}
+
+.auth-shell {
+    width: 100%;
+    max-width: 26rem;
+    display: grid;
+    gap: var(--sp-5);
+    justify-items: center;
+}
+
+.brand--auth {
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+}
+
+.auth-card .card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+    padding-bottom: var(--sp-2);
+}
+
+.auth-card .card-body {
+    display: grid;
+    gap: var(--sp-4);
+}
+
+.auth-card .field {
+    text-align: left;
+}
+
+.auth-card .card-foot {
+    justify-content: center;
+    gap: var(--sp-1);
+}
+
+.field-hint {
+    font-size: var(--fs-xs);
+    color: var(--clr-text-muted);
+}
+
+.notice--warn {
+    border-color: transparent;
+    background-color: var(--clr-danger-soft);
+    color: var(--clr-danger);
+}
+
+.notice--warn .notice-icon {
+    color: var(--clr-danger);
+}
+
+.notice--warn .notice-title {
+    color: var(--clr-danger);
+}
+
+.notice-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.1rem;
+}
+
+/* ==========================================================================
+   23. Profile popover (top bar avatar menu)
+   Opens under the avatar; pinned sheet-style on phones.
+   ========================================================================== */
+.profile-menu {
+    position: relative;
+}
+
+.avatar--button {
+    cursor: pointer;
+    border: 1px solid var(--clr-border);
+    padding: 0;
+}
+
+.avatar--button:focus-visible {
+    outline: 2px solid var(--clr-primary-ring);
+    outline-offset: 1px;
+    border-color: var(--clr-primary);
+}
+
+.profile-popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 60;
+    width: min(260px, calc(100vw - 2rem));
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-4);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--clr-card);
+    box-shadow: 0 12px 30px rgba(29, 31, 26, 0.16);
+    text-align: center;
+}
+
+/* The hidden attribute must win over the grid display above,
+   otherwise the popover would always be visible. */
+.profile-popover[hidden] {
+    display: none;
+}
+
+.profile-menu.is-open .avatar--button {
+    border-color: var(--clr-primary);
+}
+
+.profile-popover-avatar {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--sp-1);
+    border-radius: 50%;
+    background-color: var(--clr-primary-soft);
+    color: var(--clr-primary);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-popover-name {
+    font-weight: 600;
+    font-size: var(--fs-base);
+    color: var(--clr-text);
+    overflow-wrap: anywhere;
+}
+
+.profile-popover-email {
+    font-size: var(--fs-xs);
+    color: var(--clr-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.profile-popover .btn--danger {
+    margin-top: var(--sp-2);
+}
+
+.btn--danger {
+    border: 1px solid transparent;
+    background-color: var(--clr-danger);
+    color: #ffffff;
+}
+
+.btn--danger:hover {
+    background-color: #75352b;
+}
+
+[data-contrast="high"] .btn--danger {
+    border-color: currentColor;
+}
+
+/* On phones the popover becomes a fixed sheet just under the top bar,
+   so it can never be clipped by the narrow top bar. */
+@media (max-width: 720px) {
+    .profile-popover {
+        position: fixed;
+        top: 66px;
+        right: 0.75rem;
+        left: 0.75rem;
+        width: auto;
+    }
+}

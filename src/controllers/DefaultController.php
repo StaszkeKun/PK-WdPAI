@@ -8,6 +8,7 @@ final class DefaultController extends AppController
 {
     public function index(): void
     {
+        $this->requireLogin();
         $this->render('home', [
             'pageTitle' => 'Kitchen — Thyme',
         ]);

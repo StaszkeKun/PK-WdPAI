@@ -9,6 +9,17 @@
  */
 $activeNav = $activeNav ?? '';
 $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
+
+// Signed-in user for the avatar and its popover; 'Alex' is the pre-auth
+// placeholder kept for any page that still renders the layout without login.
+$userName = trim((string) ($_SESSION['user_name'] ?? 'Alex'));
+if ($userName === '') {
+    $userName = 'Alex';
+}
+$nameParts = preg_split('/\s+/', $userName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'A', 0, 1)
+    . mb_substr($nameParts[count($nameParts) - 1] ?? '', 0, 1));
+$userEmail = (string) ($_SESSION['user_email'] ?? '');
 ?>
 <!doctype html>
 <html lang="en">
@@ -64,7 +75,24 @@ $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
                         <path d="M5 8.5h14M12 8.5v5.5M12 14l-3.5 6M12 14l3.5 6"></path>
                     </svg>
                 </button>
-                <span class="avatar" title="Alex's profile">AL</span>
+                <div class="profile-menu" data-profile-menu>
+                    <button class="avatar avatar--button" type="button"
+                            aria-haspopup="true" aria-expanded="false"
+                            title="<?= htmlspecialchars($userName) ?>'s profile"
+                            data-profile-toggle>
+                        <?= htmlspecialchars($initials) ?>
+                    </button>
+                    <div class="profile-popover" data-profile-popover role="menu" hidden>
+                        <span class="profile-popover-avatar" aria-hidden="true">
+                            <?= htmlspecialchars($initials) ?>
+                        </span>
+                        <span class="profile-popover-name"><?= htmlspecialchars($userName) ?></span>
+<?php if ($userEmail !== ''): ?>
+                        <span class="profile-popover-email"><?= htmlspecialchars($userEmail) ?></span>
+<?php endif; ?>
+                        <a class="btn btn--danger btn--block" role="menuitem" href="/logout">Log out</a>
+                    </div>
+                </div>
             </div>
         </header>
 

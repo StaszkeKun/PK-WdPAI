@@ -6,6 +6,18 @@ namespace App\Controller;
 
 abstract class AppController
 {
+    /**
+     * Blocks the action for guests: redirects to the sign-in page.
+     * Call it first in every action that requires a logged-in user.
+     */
+    protected function requireLogin(): void
+    {
+        if (empty($_SESSION['user_id'])) {
+            header('Location: /login', true, 302);
+            exit;
+        }
+    }
+
     protected function render(string $template, array $variables = []): void
     {
         $templatePath = dirname(__DIR__, 2) . '/public/views/' . $template . '.html.php';

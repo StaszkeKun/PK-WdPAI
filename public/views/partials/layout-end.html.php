@@ -13,6 +13,42 @@
             (function () {
                 var root = document.documentElement;
 
+                // Profile popover: opens on avatar click, closes on outside
+                // click, Escape or after choosing an action.
+                var profileMenu = document.querySelector('[data-profile-menu]');
+                if (profileMenu) {
+                    var toggle = profileMenu.querySelector('[data-profile-toggle]');
+                    var popover = profileMenu.querySelector('[data-profile-popover]');
+
+                    var setProfileOpen = function (open) {
+                        profileMenu.classList.toggle('is-open', open);
+                        popover.hidden = !open;
+                        toggle.setAttribute('aria-expanded', String(open));
+                    };
+
+                    toggle.addEventListener('click', function () {
+                        setProfileOpen(popover.hidden);
+                    });
+
+                    document.addEventListener('click', function (event) {
+                        if (popover.hidden || profileMenu.contains(event.target)) {
+                            return;
+                        }
+                        setProfileOpen(false);
+                    });
+
+                    document.addEventListener('keydown', function (event) {
+                        if (event.key === 'Escape' && !popover.hidden) {
+                            setProfileOpen(false);
+                            toggle.focus();
+                        }
+                    });
+
+                    popover.querySelector('a').addEventListener('click', function () {
+                        setProfileOpen(false);
+                    });
+                }
+
                 var setup = function (selector, key, attribute) {
                     var button = document.querySelector(selector);
                     if (!button) {

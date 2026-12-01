@@ -4,15 +4,26 @@ declare(strict_types=1);
 
 use App\Controller\DefaultController;
 use App\Controller\RecipeController;
+use App\Controller\AuthController;
 use App\Routing;
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 $routing = new Routing();
 
 $routing->get('/recipes', RecipeController::class, 'index');
 $routing->get('/recipes/{id}', RecipeController::class, 'show');
 $routing->get('/', DefaultController::class, 'index');
+
+$routing->get('/login', AuthController::class, 'loginForm');
+$routing->post('/login', AuthController::class, 'login');
+$routing->get('/register', AuthController::class, 'registerForm');
+$routing->post('/register', AuthController::class, 'register');
+$routing->get('/logout', AuthController::class, 'logout');
 
 $routeFound = $routing->dispatch(
     $_SERVER['REQUEST_METHOD'],

@@ -8,6 +8,7 @@ final class RecipeController extends AppController
 {
     public function index(): void
     {
+        $this->requireLogin();
         $this->render('recipes', [
             'pageTitle' => 'Recipes — Thyme',
         ]);
@@ -15,6 +16,7 @@ final class RecipeController extends AppController
 
     public function show(int $id): void
     {
+        $this->requireLogin();
         $this->render('recipe', [
             'pageTitle' => 'Lemon & spinach pasta — Thyme',
             'recipeId' => $id,
