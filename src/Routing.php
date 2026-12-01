@@ -34,10 +34,11 @@ final class Routing
         ];
     }
 
-	/* 
-	Funkcja dzieli ścieżkę na fragmenty. Zwykłe fragmenty pozostawia bez zmian, 
-	a fragment zapisany w klamrach, na przykład {id}, zamienia na nazwany 
-	parametr przyjmujący cyfry. Następnie ponownie składa ścieżkę w wyrażenie regularne.
+	/*
+	The method splits the path into parts. Plain parts stay as they are,
+	while a part written in braces, for example {id}, becomes a named
+	parameter that only accepts digits. The parts are then joined back
+	into a regular expression.
 	*/
     private function createPattern(string $path): string
     {

@@ -27,3 +27,4 @@ Prosta aplikacja pomagająca w oszczędzaniu żywności i gotowaniu w PHP 8.3 ko
 - Nie wykonuj destrukcyjnych poleceń bez potwierdzenia.
 - Nie zmieniaj wygenerowanych plików w `vendor/`.
 - Nie commituj swoich zmian, tylko pokazuj podsumowanie wykonanego zadania.
+- Nigdy nie wychódź poza ten folder/projekt.
