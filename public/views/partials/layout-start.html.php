@@ -18,11 +18,14 @@ $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
     <title><?= htmlspecialchars((string) $pageTitle) ?></title>
     <link rel="stylesheet" href="/css/style.css">
     <script>
-        // Apply the saved theme before the first paint.
+        // Apply the saved preferences before the first paint.
         try {
             var saved = localStorage.getItem('thyme-theme');
             if (saved === 'dark' || saved === 'light') {
                 document.documentElement.dataset.theme = saved;
+            }
+            if (localStorage.getItem('thyme-contrast') === 'high') {
+                document.documentElement.dataset.contrast = 'high';
             }
         } catch (e) {}
     </script>
@@ -53,6 +56,12 @@ $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
                     <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="4"></circle>
                         <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"></path>
+                    </svg>
+                </button>
+                <button class="theme-toggle theme-toggle--a11y" type="button" aria-label="Toggle WCAG high-contrast mode" title="Toggle WCAG high-contrast mode" aria-pressed="false">
+                    <svg class="theme-icon theme-icon--a11y" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="4.5" r="1.8"></circle>
+                        <path d="M5 8.5h14M12 8.5v5.5M12 14l-3.5 6M12 14l3.5 6"></path>
                     </svg>
                 </button>
                 <span class="avatar" title="Alex's profile">AL</span>

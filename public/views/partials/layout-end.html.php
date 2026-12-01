@@ -12,27 +12,47 @@
         <script>
             (function () {
                 var root = document.documentElement;
-                var button = document.querySelector('.theme-toggle');
-                if (!button) {
-                    return;
-                }
 
-                var sync = function () {
-                    var dark = root.dataset.theme === 'dark';
-                    button.setAttribute('aria-pressed', String(dark));
-                    button.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+                var setup = function (selector, key, attribute) {
+                    var button = document.querySelector(selector);
+                    if (!button) {
+                        return;
+                    }
+
+                    var read = function () {
+                        return attribute === 'contrast'
+                            ? root.dataset.contrast === 'high'
+                            : root.dataset.theme === 'dark';
+                    };
+
+                    var sync = function () {
+                        var on = read();
+                        button.setAttribute('aria-pressed', String(on));
+                        if (attribute === 'contrast') {
+                            button.title = on ? 'Switch to standard contrast' : 'Switch to WCAG high-contrast mode';
+                        } else {
+                            button.title = on ? 'Switch to light theme' : 'Switch to dark theme';
+                        }
+                    };
+
+                    sync();
+
+                    button.addEventListener('click', function () {
+                        if (attribute === 'contrast') {
+                            var on = root.dataset.contrast !== 'high';
+                            root.dataset.contrast = on ? 'high' : 'normal';
+                            try { localStorage.setItem(key, on ? 'high' : 'normal'); } catch (e) {}
+                        } else {
+                            var dark = root.dataset.theme !== 'dark';
+                            root.dataset.theme = dark ? 'dark' : 'light';
+                            try { localStorage.setItem(key, dark ? 'dark' : 'light'); } catch (e) {}
+                        }
+                        sync();
+                    });
                 };
 
-                sync();
-
-                button.addEventListener('click', function () {
-                    var dark = root.dataset.theme !== 'dark';
-                    root.dataset.theme = dark ? 'dark' : 'light';
-                    try {
-                        localStorage.setItem('thyme-theme', dark ? 'dark' : 'light');
-                    } catch (e) {}
-                    sync();
-                });
+                setup('.theme-toggle:not(.theme-toggle--a11y)', 'thyme-theme', 'theme');
+                setup('.theme-toggle--a11y', 'thyme-contrast', 'contrast');
             })();
         </script>
     </div>

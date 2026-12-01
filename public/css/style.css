@@ -36,6 +36,12 @@
    [data-theme="dark"] on <html> and remembers the choice in localStorage;
    new pages inherit it with no extra markup.
 
+   ACCESSIBILITY
+   The accessibility button (section 1c) applies [data-contrast="high"]:
+   stronger contrast, darker text, bolder focus rings and larger touch
+   targets in both themes. It is stored in localStorage and applied before
+   the first paint, so new pages inherit it automatically too.
+
    Photos are placeholders only: .media is used for dish images, never for
    ingredients or other list rows.
    ========================================================================== */
@@ -149,6 +155,224 @@
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 12px 28px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   1c. WCAG high-contrast mode
+   --------------------------------------------------------------------------
+   Opt-in accessibility palette: text meets WCAG AA (≥ 4.5:1) in both themes,
+   controls gain strong borders, visible focus rings and larger touch targets.
+   Toggled with the accessibility button in the top bar and remembered in
+   localStorage, like the theme.
+   ========================================================================== */
+[data-contrast="high"] {
+    --clr-canvas: #f6f8f0;
+    --clr-surface: #ffffff;
+    --clr-card: #ffffff;
+    --clr-border: #a8af9c;
+    --clr-border-strong: #7d8575;
+
+    --clr-text: #11140f;
+    --clr-text-soft: #363d30;
+    --clr-text-muted: #464d40;
+
+    --clr-primary: #1d3f2a;
+    --clr-primary-hover: #142e1e;
+    --clr-primary-soft: #dfe8d7;
+    --clr-primary-ring: rgba(29, 63, 42, 0.5);
+    --clr-on-primary: #ffffff;
+    --clr-on-dark: #ffffff;
+    --clr-dark-card: #1d3f2a;
+
+    --clr-banner: #e2ecda;
+    --clr-table-head: #eef3e7;
+
+    --clr-warn: #5a3f0d;
+    --clr-warn-soft: #f5ecd4;
+    --clr-danger: #7a2418;
+    --clr-danger-soft: #fbe7e2;
+
+    --clr-media-a: #dfe5d2;
+    --clr-media-b: #c9d3b8;
+
+    --focus-ring: #0b5cad;
+}
+
+[data-theme="dark"][data-contrast="high"] {
+    --clr-canvas: #050705;
+    --clr-surface: #0b0e0b;
+    --clr-card: #0f130f;
+    --clr-border: #9aa294;
+    --clr-border-strong: #c3cabd;
+
+    --clr-text: #ffffff;
+    --clr-text-soft: #f0f3ea;
+    --clr-text-muted: #dfe4d6;
+
+    --clr-primary: #8fe0a8;
+    --clr-primary-hover: #a8eeb9;
+    --clr-primary-soft: #1b2b1e;
+    --clr-primary-ring: rgba(143, 224, 168, 0.5);
+    --clr-on-primary: #05140a;
+    --clr-on-dark: #ffffff;
+    --clr-dark-card: #1b3a24;
+
+    --clr-banner: #15231a;
+    --clr-table-head: #141a15;
+
+    --clr-warn: #ffd98a;
+    --clr-warn-soft: #2e2612;
+    --clr-danger: #ffb4a4;
+    --clr-danger-soft: #331b16;
+
+    --clr-media-a: #222b22;
+    --clr-media-b: #2c372a;
+
+    --focus-ring: #ffd400;
+}
+
+/* Stronger text, borders and focus across every component */
+[data-contrast="high"] body {
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+[data-contrast="high"] .nav-label,
+[data-contrast="high"] .page-eyebrow,
+[data-contrast="high"] .table th {
+    color: var(--clr-text-muted);
+    font-weight: 700;
+}
+
+[data-contrast="high"] .nav-link,
+[data-contrast="high"] .nav-link--muted,
+[data-contrast="high"] .btn--ghost,
+[data-contrast="high"] .badge,
+[data-contrast="high"] .chip,
+[data-contrast="high"] .pill,
+[data-contrast="high"] .toggle,
+[data-contrast="high"] .stat-hint,
+[data-contrast="high"] .cell-sub,
+[data-contrast="high"] .card-hint,
+[data-contrast="high"] .card-foot,
+[data-contrast="high"] .page-footnote,
+[data-contrast="high"] .brand-tagline,
+[data-contrast="high"] .topbar-date {
+    color: var(--clr-text-soft);
+}
+
+[data-contrast="high"] .card,
+[data-contrast="high"] .tile,
+[data-contrast="high"] .stat,
+[data-contrast="high"] .input,
+[data-contrast="high"] .select,
+[data-contrast="high"] .badge,
+[data-contrast="high"] .chip,
+[data-contrast="high"] .pill,
+[data-contrast="high"] .theme-toggle,
+[data-contrast="high"] .icon-btn,
+[data-contrast="high"] .media-action,
+[data-contrast="high"] .search-inline,
+[data-contrast="high"] .search-lg,
+[data-contrast="high"] .avatar {
+    border-color: var(--clr-border-strong);
+}
+
+[data-contrast="high"] .sidebar-card-text {
+    color: #f2f5ec;
+}
+
+[data-contrast="high"] .row--attention td,
+[data-contrast="high"] .row--attention:hover td,
+[data-contrast="high"] .table--pantry .row--attention td,
+[data-contrast="high"] .table--ingredients .row--attention td {
+    background-color: var(--clr-danger-soft);
+}
+
+[data-contrast="high"] .btn,
+[data-contrast="high"] .nav-link,
+[data-contrast="high"] .pill,
+[data-contrast="high"] .tab,
+[data-contrast="high"] .theme-toggle,
+[data-contrast="high"] .icon-btn,
+[data-contrast="high"] .media-action,
+[data-contrast="high"] .toggle,
+[data-contrast="high"] .link {
+    text-decoration-thickness: 2px;
+}
+
+[data-contrast="high"] a:not(.btn):not(.nav-link):not(.brand):not(.link):not(.mobile-nav-item) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+[data-contrast="high"] :focus-visible,
+[data-contrast="high"] .toggle input:focus-visible + .toggle-track {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Larger, easier-to-hit controls */
+[data-contrast="high"] .btn {
+    min-height: 44px;
+}
+
+[data-contrast="high"] .btn--sm {
+    min-height: 38px;
+}
+
+[data-contrast="high"] .icon-btn,
+[data-contrast="high"] .media-action {
+    width: 40px;
+    height: 40px;
+}
+
+[data-contrast="high"] .theme-toggle {
+    width: 44px;
+    height: 44px;
+}
+
+[data-contrast="high"] .input,
+[data-contrast="high"] .select {
+    min-height: 44px;
+}
+
+[data-contrast="high"] .tab,
+[data-contrast="high"] .pill {
+    min-height: 40px;
+}
+
+[data-contrast="high"] input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+[data-contrast="high"] .toggle-track {
+    background-color: var(--clr-border-strong);
+}
+
+[data-contrast="high"] .toggle input:checked + .toggle-track {
+    background-color: var(--clr-primary);
+    outline: 3px solid var(--clr-border-strong);
+    outline-offset: 2px;
+}
+
+[data-contrast="high"] .toggle-track::after {
+    background-color: #ffffff;
+}
+
+[data-contrast="high"] .mobile-nav {
+    border-top-width: 2px;
+    border-top-color: var(--clr-border-strong);
+}
+
+[data-contrast="high"] .theme-icon--a11y {
+    stroke-width: 2;
+}
+
+[data-contrast="high"] .mobile-nav-item {
+    min-height: 48px;
+    font-size: 0.6875rem;
 }
 
 /* ==========================================================================
@@ -502,6 +726,16 @@ input[type="checkbox"] {
 
 [data-theme="dark"] .theme-icon--sun {
     display: block;
+}
+
+[data-contrast="high"] .btn--white {
+    background-color: #ffffff;
+    color: #11140f;
+    border-color: var(--clr-border-strong);
+}
+
+[data-contrast="high"] .theme-icon--a11y {
+    stroke-width: 2;
 }
 
 /* --- Mobile bottom navigation (hidden on desktop) ----------------------- */

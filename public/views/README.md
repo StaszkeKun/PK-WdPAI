@@ -58,3 +58,16 @@ Colours come from tokens in `style.css`, so dark mode only swaps those values
 date and the profile, toggles the theme and remembers it in `localStorage`.
 The choice is applied in `<head>` before the first paint, so pages do not
 flash light mode, and every page inherits it automatically.
+
+## Accessibility (WCAG)
+
+The accessibility button (person icon, next to the theme toggle) applies
+`[data-contrast="high"]`, which:
+
+- raises text contrast to WCAG AA in both light and dark themes;
+- darkens muted text, borders and focus rings;
+- increases control sizes to 44 px touch targets (buttons, inputs, tabs,
+  pills, icon buttons) and enlarges checkbox and mobile nav targets.
+
+The preference is stored in `localStorage` (`thyme-contrast`) and applied
+before the first paint, so it is consistent across every page.
