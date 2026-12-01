@@ -17,6 +17,15 @@ $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= htmlspecialchars((string) $pageTitle) ?></title>
     <link rel="stylesheet" href="/css/style.css">
+    <script>
+        // Apply the saved theme before the first paint.
+        try {
+            var saved = localStorage.getItem('thyme-theme');
+            if (saved === 'dark' || saved === 'light') {
+                document.documentElement.dataset.theme = saved;
+            }
+        } catch (e) {}
+    </script>
 </head>
 <body>
     <div class="app">
@@ -37,6 +46,15 @@ $topbarDate = (new DateTimeImmutable('now'))->format('l, j F Y');
 
             <div class="topbar-meta">
                 <span class="topbar-date"><?= htmlspecialchars($topbarDate) ?></span>
+                <button class="theme-toggle" type="button" aria-label="Toggle dark theme" title="Toggle dark theme" aria-pressed="false">
+                    <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+                    </svg>
+                    <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"></path>
+                    </svg>
+                </button>
                 <span class="avatar" title="Alex's profile">AL</span>
             </div>
         </header>

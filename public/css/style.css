@@ -30,6 +30,12 @@
    the bottom bar all live in partials, a new page gets the behaviour for
    free with the three require lines above.
 
+   THEME
+   Colours live in the tokens above, so the dark theme (section 1b) only
+   swaps those values. The sun/moon button in the top bar toggles
+   [data-theme="dark"] on <html> and remembers the choice in localStorage;
+   new pages inherit it with no extra markup.
+
    Photos are placeholders only: .media is used for dish images, never for
    ingredients or other list rows.
    ========================================================================== */
@@ -53,6 +59,9 @@
     --clr-primary-hover: #2f4a39;
     --clr-primary-soft: #e6ece0;
     --clr-primary-ring: rgba(59, 92, 71, 0.18);
+    --clr-on-primary: #ffffff;
+    --clr-on-dark: #f4efe2;
+    --clr-dark-card: #3b5c47;
 
     --clr-banner: #e9f1e2;          /* informational strip */
     --clr-table-head: #f6f8ed;
@@ -102,6 +111,47 @@
 }
 
 /* ==========================================================================
+   1b. Dark theme
+   --------------------------------------------------------------------------
+   Only tokens are redefined, so every component adapts automatically.
+   The preference is remembered in localStorage and applied by a tiny inline
+   script in <head> before the first paint (no flash of the wrong theme).
+   ========================================================================== */
+[data-theme="dark"] {
+    --clr-canvas: #141915;
+    --clr-surface: #1b211c;
+    --clr-card: #20271f;
+    --clr-border: #2f382e;
+    --clr-border-strong: #3d4a3b;
+
+    --clr-text: #e8ece0;
+    --clr-text-soft: #aab5a0;
+    --clr-text-muted: #7d8b74;
+
+    --clr-primary: #7cae8a;
+    --clr-primary-hover: #93c29e;
+    --clr-primary-soft: #24312a;
+    --clr-primary-ring: rgba(124, 174, 138, 0.25);
+    --clr-on-primary: #152019;
+    --clr-on-dark: #f4efe2;
+
+    --clr-banner: #202d24;
+    --clr-table-head: #1e251f;
+    --clr-dark-card: #24362b;
+
+    --clr-warn: #e0bb7b;
+    --clr-warn-soft: #332c1c;
+    --clr-danger: #e39a8b;
+    --clr-danger-soft: #362320;
+
+    --clr-media-a: #2b352b;
+    --clr-media-b: #33402f;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 12px 28px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
    2. Reset and base
    ========================================================================== */
 *,
@@ -127,6 +177,7 @@ body {
     color: var(--clr-text);
     background-color: var(--clr-canvas);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1,
@@ -346,8 +397,8 @@ input[type="checkbox"] {
     gap: var(--sp-2);
     padding: var(--sp-4);
     border-radius: var(--radius-lg);
-    background-color: var(--clr-primary);
-    color: #f4efe2;
+    background-color: var(--clr-dark-card);
+    color: var(--clr-on-dark);
 }
 
 .sidebar-card-mark {
@@ -369,7 +420,7 @@ input[type="checkbox"] {
     font-family: var(--font-serif);
     font-size: 1.05rem;
     font-weight: 500;
-    color: #fffdf5;
+    color: var(--clr-on-dark);
 }
 
 .sidebar-card-text {
@@ -413,6 +464,44 @@ input[type="checkbox"] {
     font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: 0.04em;
+}
+
+/* Theme switch */
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--clr-border);
+    border-radius: 50%;
+    background-color: var(--clr-card);
+    color: var(--clr-text-soft);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--clr-border-strong);
+    background-color: var(--clr-surface);
+    color: var(--clr-text);
+}
+
+.theme-icon {
+    grid-area: 1 / 1;
+    width: 17px;
+    height: 17px;
+}
+
+.theme-icon--sun {
+    display: none;
+}
+
+[data-theme="dark"] .theme-icon--moon {
+    display: none;
+}
+
+[data-theme="dark"] .theme-icon--sun {
+    display: block;
 }
 
 /* --- Mobile bottom navigation (hidden on desktop) ----------------------- */
@@ -634,7 +723,7 @@ input[type="checkbox"] {
 .pill.is-active {
     border-color: var(--clr-primary);
     background-color: var(--clr-primary);
-    color: #ffffff;
+    color: var(--clr-on-primary);
 }
 
 /* Toggle switch */
@@ -674,7 +763,7 @@ input[type="checkbox"] {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #ffffff;
+    background-color: var(--clr-card);
     box-shadow: var(--shadow-sm);
     transition: transform 0.15s ease;
 }
@@ -838,7 +927,7 @@ input[type="checkbox"] {
 
 .btn--primary {
     background-color: var(--clr-primary);
-    color: #ffffff;
+    color: var(--clr-on-primary);
     box-shadow: var(--shadow-sm);
 }
 
@@ -863,7 +952,8 @@ input[type="checkbox"] {
 }
 
 .btn--soft:hover {
-    background-color: #dae4d2;
+    background-color: var(--clr-primary-soft);
+    filter: brightness(0.97);
 }
 
 .btn--white {
@@ -874,7 +964,7 @@ input[type="checkbox"] {
 }
 
 .btn--white:hover {
-    background-color: var(--clr-surface);
+    background-color: #f4f7f0;
     border-color: var(--clr-border-strong);
 }
 
@@ -1051,7 +1141,7 @@ input[type="checkbox"] {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: #ffffff;
+    background-color: var(--clr-card);
     color: var(--clr-primary);
 }
 
@@ -1118,7 +1208,7 @@ input[type="checkbox"] {
 
 .tab.is-active {
     background-color: var(--clr-primary);
-    color: #ffffff;
+    color: var(--clr-on-primary);
 }
 
 .tab-count {
@@ -1257,7 +1347,7 @@ input[type="checkbox"] {
 }
 
 .row--attention:hover td {
-    background-color: #f6e0da;
+    background-color: var(--clr-danger-soft);
 }
 
 /* ==========================================================================
@@ -1306,7 +1396,7 @@ input[type="checkbox"] {
     height: 28px;
     border: 1px solid var(--clr-border);
     border-radius: 50%;
-    background-color: rgba(255, 255, 247, 0.94);
+    background-color: var(--clr-card);
     color: var(--clr-text-soft);
     cursor: pointer;
 }
@@ -1541,7 +1631,7 @@ input[type="checkbox"] {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background-color: rgba(255, 255, 247, 0.7);
+    background-color: var(--clr-card);
     color: var(--clr-primary);
 }
 

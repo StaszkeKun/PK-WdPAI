@@ -50,3 +50,11 @@ The shell is responsive automatically:
 Nothing extra is required in a new view unless it contains a table that
 should use the card layout on phones, in which case add `table--pantry` or
 `table--ingredients`.
+
+## Dark theme
+
+Colours come from tokens in `style.css`, so dark mode only swaps those values
+(`[data-theme="dark"]`). The sun/moon button sits in the top bar between the
+date and the profile, toggles the theme and remembers it in `localStorage`.
+The choice is applied in `<head>` before the first paint, so pages do not
+flash light mode, and every page inherits it automatically.
