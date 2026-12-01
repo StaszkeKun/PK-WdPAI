@@ -2512,6 +2512,14 @@ input[type="checkbox"] {
 }
 
 /* --- Very small phones -------------------------------------------------- */
+/* --- Narrow phones -------------------------------------------------------- */
+/* The nowrap tagline would push the top bar controls off-screen. */
+@media (max-width: 560px) {
+    .brand-tagline {
+        display: none;
+    }
+}
+
 @media (max-width: 480px) {
     .stat-icon {
         display: none;
