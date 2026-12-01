@@ -1,7 +1,71 @@
 <?php
+/**
+ * Pantry dashboard. All data comes from DefaultController::index().
+ *
+ * - $stats    — header counters (total, use_soon, expired, low),
+ * - $items    — pantry rows for the active tab/search/sort,
+ * - $lowItems — items at or below their low-stock threshold,
+ * - $tab, $query, $sort — active list filters,
+ * - $units, $storages, $categories — quick-add form options,
+ * - $success / $error — flash messages from adding an item.
+ */
 
 $activeNav = 'home';
 require __DIR__ . '/partials/layout-start.html.php';
+
+$today = new DateTimeImmutable('today');
+
+/** Compact quantity: 2.00 -> 2, 0.50 -> 0.5, 300.00 -> 300. */
+$formatQuantity = static function (float|string $value): string {
+    return rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+};
+
+/** "Dec 2" this year, "Mar 2027" otherwise, em dash when there is no date. */
+$formatExpiry = static function (?string $date): string {
+    if ($date === null) {
+        return '—';
+    }
+    $expiry = new DateTimeImmutable($date);
+
+    return $expiry->format('Y') === (new DateTimeImmutable())->format('Y')
+        ? $expiry->format('M j')
+        : $expiry->format('M Y');
+};
+
+/** Badge class and label for an expiry date. */
+$statusFor = static function (?string $date) use ($today): array {
+    if ($date === null) {
+        return ['badge--ok', 'In stock'];
+    }
+    $days = (int) $today->diff(new DateTimeImmutable($date))->format('%r%a');
+    if ($days < 0) {
+        return ['badge--danger', 'Expired'];
+    }
+    if ($days === 0) {
+        return ['badge--danger', 'Today'];
+    }
+    if ($days === 1) {
+        return ['badge--warn', '1 day left'];
+    }
+    if ($days <= 2) {
+        return ['badge--warn', $days . ' days left'];
+    }
+
+    return ['badge--ok', 'Fresh'];
+};
+
+/** Keeps the current search and sort when switching tabs. */
+$tabUrl = static function (string $target) use ($query, $sort): string {
+    $params = array_filter(['tab' => $target, 'q' => $query, 'sort' => $sort]);
+
+    return '/' . ($params === [] ? '' : '?' . http_build_query($params));
+};
+
+$tabs = [
+    'all' => 'All items',
+    'soon' => 'Use soon',
+    'low' => 'Low stock',
+];
 ?>
                     <header class="page-head">
                         <div>
@@ -12,7 +76,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                             </p>
                         </div>
                         <div class="page-actions">
-                            <a class="btn btn--primary" href="#">
+                            <a class="btn btn--primary" href="#quick-add">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                                     <path d="M12 5v14M5 12h14"></path>
                                 </svg>
@@ -24,7 +88,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                     <section class="stats" aria-label="Pantry summary">
                         <div class="stat">
                             <div class="stat-body">
-                                <span class="stat-value">24</span>
+                                <span class="stat-value"><?= (int) $stats['total'] ?></span>
                                 <span class="stat-label">Ingredients</span>
                             </div>
                             <span class="stat-icon" aria-hidden="true">
@@ -36,7 +100,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                         </div>
                         <div class="stat">
                             <div class="stat-body">
-                                <span class="stat-value">5</span>
+                                <span class="stat-value"><?= (int) $stats['use_soon'] ?></span>
                                 <span class="stat-label">Use this week</span>
                             </div>
                             <span class="stat-icon" aria-hidden="true">
@@ -48,8 +112,8 @@ require __DIR__ . '/partials/layout-start.html.php';
                         </div>
                         <div class="stat">
                             <div class="stat-body">
-                                <span class="stat-value">1</span>
-                                <span class="stat-label">Expired item</span>
+                                <span class="stat-value"><?= (int) $stats['expired'] ?></span>
+                                <span class="stat-label">Expired item<?= $stats['expired'] === 1 ? '' : 's' ?></span>
                             </div>
                             <span class="stat-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -71,6 +135,7 @@ require __DIR__ . '/partials/layout-start.html.php';
                             <span class="recipe-banner-text">
                                 <span class="recipe-banner-title">Baby spinach is on its last day</span>
                                 <span class="recipe-banner-sub">Make lemon &amp; spinach pasta — it uses up 5 things you already have.</span>
+                                <span class="recipe-banner-disclaimer">Demo only — smart recipe recommendations based on your pantry are coming later.</span>
                             </span>
                             <a class="btn btn--white" href="/recipes/1">View recipe</a>
                         </div>
@@ -80,30 +145,68 @@ require __DIR__ . '/partials/layout-start.html.php';
                         <section class="card" id="pantry">
                             <div class="card-head">
                                 <div class="tabs">
-                                    <button class="tab is-active" type="button">All items <span class="tab-count">24</span></button>
-                                    <button class="tab" type="button">Use soon <span class="tab-count">5</span></button>
-                                    <button class="tab" type="button">Low stock <span class="tab-count">3</span></button>
+<?php foreach ($tabs as $tabId => $tabLabel): ?>
+                                    <a class="tab<?= $tab === $tabId ? ' is-active' : '' ?>" href="<?= htmlspecialchars($tabUrl($tabId)) ?>">
+                                        <?= htmlspecialchars($tabLabel) ?> <span class="tab-count"><?= (int) $tabCounts[$tabId] ?></span>
+                                    </a>
+<?php endforeach; ?>
                                 </div>
                                 <div class="card-tools">
-                                    <div class="search-inline">
+                                    <form class="search-inline" method="get" action="/" role="search">
+                                        <input type="hidden" name="tab" value="<?= htmlspecialchars($tab) ?>">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                                             <circle cx="11" cy="11" r="7"></circle>
                                             <path d="m16.5 16.5 4 4"></path>
                                         </svg>
-                                        <input type="search" placeholder="Search ingredients" aria-label="Search ingredients">
-                                    </div>
-                                    <select class="select select--inline" aria-label="Sort items">
-                                        <option>Sort: soonest expiry</option>
-                                        <option>Sort: name</option>
-                                        <option>Sort: category</option>
-                                    </select>
+                                        <input type="search" name="q" value="<?= htmlspecialchars($query) ?>" placeholder="Search ingredients" aria-label="Search ingredients">
+                                    </form>
+                                    <form method="get" action="/">
+                                        <input type="hidden" name="tab" value="<?= htmlspecialchars($tab) ?>">
+                                        <input type="hidden" name="q" value="<?= htmlspecialchars($query) ?>">
+                                        <select class="select select--inline" name="sort" aria-label="Sort items" onchange="this.form.submit()">
+                                            <option value="expiry"<?= $sort === 'expiry' ? ' selected' : '' ?>>Sort: soonest expiry</option>
+                                            <option value="name"<?= $sort === 'name' ? ' selected' : '' ?>>Sort: name</option>
+                                            <option value="category"<?= $sort === 'category' ? ' selected' : '' ?>>Sort: category</option>
+                                        </select>
+                                    </form>
                                 </div>
                             </div>
+<?php if ($success !== null || $error !== null): ?>
+                            <div class="card-body">
+<?php if ($success !== null): ?>
+                                <div class="notice notice--info" role="status">
+                                    <span class="notice-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="notice-text"><?= htmlspecialchars((string) $success) ?></span>
+                                </div>
+<?php endif; ?>
+<?php if ($error !== null): ?>
+                                <div class="notice notice--warn" role="alert">
+                                    <span class="notice-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                                            <circle cx="12" cy="12" r="8.5"></circle>
+                                            <path d="M12 7.5V13M12 16.5v.5"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="notice-text"><?= htmlspecialchars((string) $error) ?></span>
+                                </div>
+<?php endif; ?>
+                            </div>
+<?php endif; ?>
                             <div class="card-body card-body--flush">
+<?php if ($items === []): ?>
+                                <div class="card-body">
+                                    <p class="card-hint">
+                                        <?= $query !== '' ? 'Nothing matches your search.' : 'Your pantry is empty here — add an item to get started.' ?>
+                                    </p>
+                                </div>
+<?php else: ?>
                                 <table class="table table--pantry">
                                     <thead>
                                         <tr>
-                                            <th class="col-check"><input type="checkbox" aria-label="Select all items"></th>
                                             <th>Item</th>
                                             <th>Category</th>
                                             <th>Quantity</th>
@@ -113,168 +216,135 @@ require __DIR__ . '/partials/layout-start.html.php';
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr class="row--attention">
-                                            <td><input type="checkbox" aria-label="Select Greek yogurt"></td>
+<?php foreach ($items as $item):
+    [$statusClass, $statusLabel] = $statusFor($item['expires_on']);
+    $isDanger = $statusClass === 'badge--danger';
+?>
+                                        <tr<?= $isDanger ? ' class="row--attention"' : '' ?>>
                                             <td>
-                                                <span class="cell-title">Greek yogurt</span>
-                                                <span class="cell-sub">Top shelf</span>
+                                                <span class="cell-title"><?= htmlspecialchars($item['name']) ?></span>
+                                                <span class="cell-sub"><?= htmlspecialchars($item['storage']) ?></span>
                                             </td>
-                                            <td class="cell-muted">Dairy</td>
-                                            <td class="is-nowrap">2 tubs</td>
-                                            <td class="is-nowrap">Dec 2</td>
-                                            <td><span class="badge badge--danger"><span class="badge-dot"></span>Today</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="checkbox" aria-label="Select baby spinach"></td>
+                                            <td class="cell-muted"><?= htmlspecialchars($item['category']) ?></td>
+                                            <td class="is-nowrap"><?= htmlspecialchars($formatQuantity($item['quantity']) . ' ' . $item['unit']) ?></td>
+                                            <td class="is-nowrap"><?= htmlspecialchars($formatExpiry($item['expires_on'])) ?></td>
                                             <td>
-                                                <span class="cell-title">Baby spinach</span>
-                                                <span class="cell-sub">Bottom shelf</span>
+                                                <span class="badge <?= $statusClass ?>"><span class="badge-dot"></span><?= htmlspecialchars($statusLabel) ?></span>
                                             </td>
-                                            <td class="cell-muted">Produce</td>
-                                            <td class="is-nowrap">1 bag</td>
-                                            <td class="is-nowrap">Dec 3</td>
-                                            <td><span class="badge badge--warn"><span class="badge-dot"></span>1 day left</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="checkbox" aria-label="Select sourdough bread"></td>
-                                            <td>
-                                                <span class="cell-title">Sourdough bread</span>
-                                                <span class="cell-sub">Bread bin</span>
+                                            <td class="is-right">
+                                                <details class="row-menu" data-row-menu>
+                                                    <summary class="icon-btn" aria-label="Item options for <?= htmlspecialchars($item['name']) ?>"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></summary>
+                                                    <div class="row-menu-pop">
+                                                        <form class="row-menu-threshold" method="post" action="/ingredients/<?= (int) $item['id'] ?>/threshold">
+                                                            <label class="field-label" for="threshold-<?= (int) $item['id'] ?>">Low stock at</label>
+                                                            <div class="row-menu-threshold-row">
+                                                                <input class="input" id="threshold-<?= (int) $item['id'] ?>" name="threshold" type="number" min="0" step="any"
+                                                                       inputmode="decimal" placeholder="off"
+                                                                       value="<?= $item['low_stock_threshold'] !== null ? htmlspecialchars($formatQuantity($item['low_stock_threshold'])) : '' ?>">
+                                                                <button class="btn btn--soft btn--sm" type="submit">Save</button>
+                                                            </div>
+                                                        </form>
+                                                        <form method="post" action="/ingredients/<?= (int) $item['id'] ?>/delete" onsubmit="return confirm('Delete <?= htmlspecialchars($item['name']) ?> from your pantry?');">
+                                                            <button class="btn btn--danger btn--sm btn--block" type="submit">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </details>
                                             </td>
-                                            <td class="cell-muted">Bakery</td>
-                                            <td class="is-nowrap">½ loaf</td>
-                                            <td class="is-nowrap">Dec 4</td>
-                                            <td><span class="badge badge--warn"><span class="badge-dot"></span>2 days left</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
                                         </tr>
-                                        <tr>
-                                            <td><input type="checkbox" aria-label="Select cherry tomatoes"></td>
-                                            <td>
-                                                <span class="cell-title">Cherry tomatoes</span>
-                                                <span class="cell-sub">Fridge</span>
-                                            </td>
-                                            <td class="cell-muted">Produce</td>
-                                            <td class="is-nowrap">300 g</td>
-                                            <td class="is-nowrap">Dec 5</td>
-                                            <td><span class="badge badge--ok"><span class="badge-dot"></span>Fresh</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="checkbox" aria-label="Select feta cheese"></td>
-                                            <td>
-                                                <span class="cell-title">Feta cheese</span>
-                                                <span class="cell-sub">Top shelf</span>
-                                            </td>
-                                            <td class="cell-muted">Dairy</td>
-                                            <td class="is-nowrap">150 g</td>
-                                            <td class="is-nowrap">Dec 6</td>
-                                            <td><span class="badge badge--ok"><span class="badge-dot"></span>Fresh</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td><input type="checkbox" aria-label="Select penne pasta"></td>
-                                            <td>
-                                                <span class="cell-title">Penne pasta</span>
-                                                <span class="cell-sub">Dry cupboard</span>
-                                            </td>
-                                            <td class="cell-muted">Pantry</td>
-                                            <td class="is-nowrap">500 g</td>
-                                            <td class="is-nowrap">Mar 2027</td>
-                                            <td><span class="badge badge--ok"><span class="badge-dot"></span>In stock</span></td>
-                                            <td class="is-right"><button class="icon-btn" type="button" aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button></td>
-                                        </tr>
+<?php endforeach; ?>
                                     </tbody>
                                 </table>
+<?php endif; ?>
                             </div>
                             <div class="card-foot">
-                                <span>Showing 6 of 24 items</span>
-                                <a class="link" href="#pantry">View all</a>
+                                <span>Showing <?= count($items) ?> of <?= (int) $stats['total'] ?> items</span>
+<?php if ($tab !== 'all' || $query !== ''): ?>
+                                <a class="link" href="<?= htmlspecialchars($tabUrl('all')) ?>">View all</a>
+<?php else: ?>
+                                <span class="card-hint">Sorted by soonest expiry</span>
+<?php endif; ?>
                             </div>
                         </section>
 
                         <aside class="stack">
-                            <section class="card">
+                            <section class="card" id="quick-add">
                                 <div class="card-head">
                                     <h2 class="card-title">Quick add</h2>
                                 </div>
                                 <div class="card-body stack stack--sm">
-                                    <div class="field">
-                                        <label class="field-label" for="item-name">Item name</label>
-                                        <input class="input" id="item-name" type="text" placeholder="e.g. Greek yogurt">
-                                    </div>
-                                    <div class="field-row">
-                                        <div class="field">
-                                            <label class="field-label" for="item-qty">Quantity</label>
-                                            <input class="input" id="item-qty" type="text" value="1">
+                                    <form method="post" action="/" novalidate>
+                                        <div class="stack stack--sm">
+                                            <div class="field">
+                                                <label class="field-label" for="item-name">Item name</label>
+                                                <input class="input" id="item-name" name="name" type="text" placeholder="e.g. Greek yogurt" required maxlength="120">
+                                            </div>
+                                            <div class="field-row">
+                                                <div class="field">
+                                                    <label class="field-label" for="item-qty">Quantity</label>
+                                                    <input class="input" id="item-qty" name="quantity" type="text" inputmode="decimal" value="1" required>
+                                                </div>
+                                                <div class="field">
+                                                    <label class="field-label" for="item-unit">Unit</label>
+                                                    <select class="select" id="item-unit" name="unit">
+<?php foreach ($units as $unit): ?>
+                                                        <option><?= htmlspecialchars($unit) ?></option>
+<?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="field-row">
+                                                <div class="field">
+                                                    <label class="field-label" for="item-expiry">Expiration date</label>
+                                                    <input class="input" id="item-expiry" name="expires_on" type="date">
+                                                </div>
+                                                <div class="field">
+                                                    <label class="field-label" for="item-low">Low stock at</label>
+                                                    <input class="input" id="item-low" name="low_threshold" type="number" min="0" step="any" inputmode="decimal" placeholder="off">
+                                                </div>
+                                            </div>
+                                            <div class="field-row">
+                                                <div class="field">
+                                                    <label class="field-label" for="item-storage">Storage</label>
+                                                    <select class="select" id="item-storage" name="storage">
+<?php foreach ($storages as $storage): ?>
+                                                        <option><?= htmlspecialchars($storage) ?></option>
+<?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div class="field">
+                                                    <label class="field-label" for="item-category">Category</label>
+                                                    <select class="select" id="item-category" name="category">
+<?php foreach ($categories as $category): ?>
+                                                        <option><?= htmlspecialchars($category) ?></option>
+<?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn--primary btn--block" type="submit">Add to pantry</button>
                                         </div>
-                                        <div class="field">
-                                            <label class="field-label" for="item-unit">Unit</label>
-                                            <select class="select" id="item-unit">
-                                                <option>pcs</option>
-                                                <option>g</option>
-                                                <option>kg</option>
-                                                <option>pack</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="field">
-                                        <label class="field-label" for="item-expiry">Expiration date</label>
-                                        <input class="input" id="item-expiry" type="date">
-                                    </div>
-                                    <div class="field-row">
-                                        <div class="field">
-                                            <label class="field-label" for="item-storage">Storage</label>
-                                            <select class="select" id="item-storage">
-                                                <option>Fridge</option>
-                                                <option>Freezer</option>
-                                                <option>Pantry</option>
-                                                <option>Bread bin</option>
-                                            </select>
-                                        </div>
-                                        <div class="field">
-                                            <label class="field-label" for="item-category">Category</label>
-                                            <select class="select" id="item-category">
-                                                <option>Produce</option>
-                                                <option>Dairy</option>
-                                                <option>Bakery</option>
-                                                <option>Pantry</option>
-                                                <option>Other</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <button class="btn btn--primary btn--block" type="button">Add to pantry</button>
+                                    </form>
                                 </div>
                             </section>
 
                             <section class="card">
                                 <div class="card-head">
                                     <h2 class="card-title">Running low</h2>
-                                    <a class="link" href="#">See all</a>
+                                    <a class="link" href="<?= htmlspecialchars($tabUrl('low')) ?>">See all</a>
                                 </div>
                                 <div class="card-body card-body--soft">
+<?php if ($lowItems === []): ?>
+                                    <p class="card-hint">Nothing is running low right now.</p>
+<?php else: ?>
+<?php foreach ($lowItems as $lowItem): ?>
                                     <div class="item-row">
                                         <span class="item-row-text">
-                                            <span class="item-row-title">Olive oil</span>
-                                            <span class="item-row-sub">about 100 ml left</span>
+                                            <span class="item-row-title"><?= htmlspecialchars($lowItem['name']) ?></span>
+                                            <span class="item-row-sub">about <?= htmlspecialchars($formatQuantity($lowItem['quantity']) . ' ' . $lowItem['unit']) ?> left</span>
                                         </span>
                                         <span class="badge badge--warn">Low</span>
                                     </div>
-                                    <div class="item-row">
-                                        <span class="item-row-text">
-                                            <span class="item-row-title">Basmati rice</span>
-                                            <span class="item-row-sub">about 150 g left</span>
-                                        </span>
-                                        <span class="badge badge--warn">Low</span>
-                                    </div>
-                                    <div class="item-row">
-                                        <span class="item-row-text">
-                                            <span class="item-row-title">Eggs</span>
-                                            <span class="item-row-sub">2 left</span>
-                                        </span>
-                                        <span class="badge badge--warn">Low</span>
-                                    </div>
+<?php endforeach; ?>
+<?php endif; ?>
                                 </div>
                                 <div class="card-body">
                                     <button class="btn btn--soft btn--block" type="button">Add to shopping list</button>

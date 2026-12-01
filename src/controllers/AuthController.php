@@ -126,23 +126,4 @@ final class AuthController extends AppController
         session_destroy();
         $this->redirect('/login');
     }
-
-    private function flash(string $key, mixed $value): void
-    {
-        $_SESSION['flash'][$key] = $value;
-    }
-
-    private function takeFlash(string $key): mixed
-    {
-        $value = $_SESSION['flash'][$key] ?? null;
-        unset($_SESSION['flash'][$key]);
-
-        return $value;
-    }
-
-    private function redirect(string $location): never
-    {
-        header('Location: ' . $location, true, 302);
-        exit;
-    }
 }

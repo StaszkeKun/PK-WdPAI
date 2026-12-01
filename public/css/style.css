@@ -1401,6 +1401,71 @@ input[type="checkbox"] {
     color: var(--clr-text-soft);
 }
 
+.recipe-banner-disclaimer {
+    font-size: var(--fs-xs);
+    color: var(--clr-text-muted);
+}
+
+/* ==========================================================================
+   24. Row option menu (pantry table "..." button)
+   Small dropdown with low-stock threshold and delete actions.
+   ========================================================================== */
+.row-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.row-menu summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.row-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.row-menu summary:focus-visible {
+    outline: 2px solid var(--clr-primary-ring);
+    outline-offset: 1px;
+    border-radius: var(--radius-sm);
+}
+
+.row-menu[open] summary {
+    color: var(--clr-primary);
+}
+
+.row-menu-pop {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 50;
+    width: 200px;
+    display: grid;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--clr-card);
+    box-shadow: 0 12px 30px rgba(29, 31, 26, 0.16);
+    text-align: left;
+}
+
+.row-menu-threshold {
+    display: grid;
+    gap: var(--sp-1);
+}
+
+.row-menu-threshold-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+    align-items: center;
+}
+
+.row-menu-threshold-row .input {
+    height: 30px;
+}
+
 /* ==========================================================================
    9. Toolbars and tabs
    ========================================================================== */
@@ -2318,7 +2383,7 @@ input[type="checkbox"] {
     .table--pantry tr {
         position: relative;
         display: block;
-        padding: var(--sp-4) var(--sp-4) var(--sp-4) 2.6rem;
+        padding: var(--sp-4);
         border-bottom: 1px solid var(--clr-border);
     }
 
@@ -2334,36 +2399,29 @@ input[type="checkbox"] {
     }
 
     .table--pantry td:first-child {
-        position: absolute;
-        top: 1.15rem;
-        left: var(--sp-4);
-        width: auto;
-    }
-
-    .table--pantry td:nth-child(2) {
         padding-right: 2rem;
     }
 
+    .table--pantry td:nth-child(2),
     .table--pantry td:nth-child(3),
-    .table--pantry td:nth-child(4),
-    .table--pantry td:nth-child(5) {
+    .table--pantry td:nth-child(4) {
         display: inline;
         font-size: var(--fs-xs);
         color: var(--clr-text-muted);
     }
 
-    .table--pantry td:nth-child(4)::before,
-    .table--pantry td:nth-child(5)::before {
+    .table--pantry td:nth-child(3)::before,
+    .table--pantry td:nth-child(4)::before {
         content: "·";
         margin: 0 0.35rem;
         color: var(--clr-border-strong);
     }
 
-    .table--pantry td:nth-child(6) {
+    .table--pantry td:nth-child(5) {
         margin-top: var(--sp-2);
     }
 
-    .table--pantry td:nth-child(7) {
+    .table--pantry td:nth-child(6) {
         position: absolute;
         top: var(--sp-3);
         right: var(--sp-3);

@@ -18,6 +18,9 @@ $routing = new Routing();
 $routing->get('/recipes', RecipeController::class, 'index');
 $routing->get('/recipes/{id}', RecipeController::class, 'show');
 $routing->get('/', DefaultController::class, 'index');
+$routing->post('/', DefaultController::class, 'addItem');
+$routing->post('/ingredients/{id}/delete', DefaultController::class, 'deleteItem');
+$routing->post('/ingredients/{id}/threshold', DefaultController::class, 'setThreshold');
 
 $routing->get('/login', AuthController::class, 'loginForm');
 $routing->post('/login', AuthController::class, 'login');

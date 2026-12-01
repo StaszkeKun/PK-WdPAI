@@ -49,6 +49,29 @@
                     });
                 }
 
+                // Row option menus (pantry table): one open at a time,
+                // close on outside click.
+                var rowMenus = Array.prototype.slice.call(document.querySelectorAll('[data-row-menu]'));
+                rowMenus.forEach(function (menu) {
+                    menu.addEventListener('toggle', function () {
+                        if (!menu.open) {
+                            return;
+                        }
+                        rowMenus.forEach(function (other) {
+                            if (other !== menu) {
+                                other.open = false;
+                            }
+                        });
+                    });
+                });
+                document.addEventListener('click', function (event) {
+                    rowMenus.forEach(function (menu) {
+                        if (menu.open && !menu.contains(event.target)) {
+                            menu.open = false;
+                        }
+                    });
+                });
+
                 var setup = function (selector, key, attribute) {
                     var button = document.querySelector(selector);
                     if (!button) {

@@ -18,6 +18,25 @@ abstract class AppController
         }
     }
 
+    protected function flash(string $key, mixed $value): void
+    {
+        $_SESSION['flash'][$key] = $value;
+    }
+
+    protected function takeFlash(string $key): mixed
+    {
+        $value = $_SESSION['flash'][$key] ?? null;
+        unset($_SESSION['flash'][$key]);
+
+        return $value;
+    }
+
+    protected function redirect(string $location): never
+    {
+        header('Location: ' . $location, true, 302);
+        exit;
+    }
+
     protected function render(string $template, array $variables = []): void
     {
         $templatePath = dirname(__DIR__, 2) . '/public/views/' . $template . '.html.php';
