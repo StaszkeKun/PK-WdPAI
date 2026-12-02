@@ -1466,6 +1466,12 @@ input[type="checkbox"] {
     height: 30px;
 }
 
+/* Instant search: hidden pantry rows must stay hidden in both the table
+   and the mobile card layout. */
+tr[data-pantry-row][hidden] {
+    display: none;
+}
+
 /* ==========================================================================
    9. Toolbars and tabs
    ========================================================================== */

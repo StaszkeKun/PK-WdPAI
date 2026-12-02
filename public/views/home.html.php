@@ -54,9 +54,9 @@ $statusFor = static function (?string $date) use ($today): array {
     return ['badge--ok', 'Fresh'];
 };
 
-/** Keeps the current search and sort when switching tabs. */
-$tabUrl = static function (string $target) use ($query, $sort): string {
-    $params = array_filter(['tab' => $target, 'q' => $query, 'sort' => $sort]);
+/** Keeps the current sort when switching tabs. */
+$tabUrl = static function (string $target) use ($sort): string {
+    $params = array_filter(['tab' => $target, 'sort' => $sort]);
 
     return '/' . ($params === [] ? '' : '?' . http_build_query($params));
 };
@@ -74,14 +74,6 @@ $tabs = [
                             <p class="page-sub">
                                 A little care for what you have. A little inspiration for what's next.
                             </p>
-                        </div>
-                        <div class="page-actions">
-                            <a class="btn btn--primary" href="#quick-add">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                                    <path d="M12 5v14M5 12h14"></path>
-                                </svg>
-                                Add item
-                            </a>
                         </div>
                     </header>
 
@@ -152,17 +144,15 @@ $tabs = [
 <?php endforeach; ?>
                                 </div>
                                 <div class="card-tools">
-                                    <form class="search-inline" method="get" action="/" role="search">
-                                        <input type="hidden" name="tab" value="<?= htmlspecialchars($tab) ?>">
+                                    <div class="search-inline">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                                             <circle cx="11" cy="11" r="7"></circle>
                                             <path d="m16.5 16.5 4 4"></path>
                                         </svg>
-                                        <input type="search" name="q" value="<?= htmlspecialchars($query) ?>" placeholder="Search ingredients" aria-label="Search ingredients">
-                                    </form>
+                                        <input type="search" placeholder="Search ingredients" aria-label="Search ingredients" data-pantry-search>
+                                    </div>
                                     <form method="get" action="/">
                                         <input type="hidden" name="tab" value="<?= htmlspecialchars($tab) ?>">
-                                        <input type="hidden" name="q" value="<?= htmlspecialchars($query) ?>">
                                         <select class="select select--inline" name="sort" aria-label="Sort items" onchange="this.form.submit()">
                                             <option value="expiry"<?= $sort === 'expiry' ? ' selected' : '' ?>>Sort: soonest expiry</option>
                                             <option value="name"<?= $sort === 'name' ? ' selected' : '' ?>>Sort: name</option>
@@ -197,11 +187,12 @@ $tabs = [
                             </div>
 <?php endif; ?>
                             <div class="card-body card-body--flush">
+                                <div class="card-body" data-pantry-empty hidden>
+                                    <p class="card-hint">Nothing matches your search.</p>
+                                </div>
 <?php if ($items === []): ?>
                                 <div class="card-body">
-                                    <p class="card-hint">
-                                        <?= $query !== '' ? 'Nothing matches your search.' : 'Your pantry is empty here — add an item to get started.' ?>
-                                    </p>
+                                    <p class="card-hint">Your pantry is empty here — add an item to get started.</p>
                                 </div>
 <?php else: ?>
                                 <table class="table table--pantry">
@@ -220,7 +211,7 @@ $tabs = [
     [$statusClass, $statusLabel] = $statusFor($item['expires_on']);
     $isDanger = $statusClass === 'badge--danger';
 ?>
-                                        <tr<?= $isDanger ? ' class="row--attention"' : '' ?>>
+                                        <tr<?= $isDanger ? ' class="row--attention"' : '' ?> data-pantry-row data-name="<?= htmlspecialchars(mb_strtolower($item['name'])) ?>">
                                             <td>
                                                 <span class="cell-title"><?= htmlspecialchars($item['name']) ?></span>
                                                 <span class="cell-sub"><?= htmlspecialchars($item['storage']) ?></span>
@@ -257,8 +248,8 @@ $tabs = [
 <?php endif; ?>
                             </div>
                             <div class="card-foot">
-                                <span>Showing <?= count($items) ?> of <?= (int) $stats['total'] ?> items</span>
-<?php if ($tab !== 'all' || $query !== ''): ?>
+                                <span data-pantry-showing data-pantry-total="<?= (int) $stats['total'] ?>">Showing <?= count($items) ?> of <?= (int) $stats['total'] ?> items</span>
+<?php if ($tab !== 'all'): ?>
                                 <a class="link" href="<?= htmlspecialchars($tabUrl('all')) ?>">View all</a>
 <?php else: ?>
                                 <span class="card-hint">Sorted by soonest expiry</span>
@@ -267,9 +258,9 @@ $tabs = [
                         </section>
 
                         <aside class="stack">
-                            <section class="card" id="quick-add">
+                            <section class="card" id="add-ingredient">
                                 <div class="card-head">
-                                    <h2 class="card-title">Quick add</h2>
+                                    <h2 class="card-title">Add ingredient</h2>
                                 </div>
                                 <div class="card-body stack stack--sm">
                                     <form method="post" action="/" novalidate>
@@ -352,4 +343,39 @@ $tabs = [
                             </section>
                         </aside>
                     </div>
+                    <script>
+                        // Instant pantry search: filters the table rows in the
+                        // browser as you type, no page reload.
+                        (function () {
+                            var search = document.querySelector('[data-pantry-search]');
+                            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-pantry-row]'));
+                            if (!search || rows.length === 0) {
+                                return;
+                            }
+
+                            var empty = document.querySelector('[data-pantry-empty]');
+                            var showing = document.querySelector('[data-pantry-showing]');
+                            var total = showing ? parseInt(showing.getAttribute('data-pantry-total'), 10) : rows.length;
+
+                            search.addEventListener('input', function () {
+                                var query = search.value.trim().toLowerCase();
+                                var visible = 0;
+
+                                rows.forEach(function (row) {
+                                    var match = query === '' || row.getAttribute('data-name').indexOf(query) !== -1;
+                                    row.hidden = !match;
+                                    if (match) {
+                                        visible++;
+                                    }
+                                });
+
+                                if (empty) {
+                                    empty.hidden = visible !== 0;
+                                }
+                                if (showing) {
+                                    showing.textContent = 'Showing ' + visible + ' of ' + total + ' items';
+                                }
+                            });
+                        })();
+                    </script>
 <?php require __DIR__ . '/partials/layout-end.html.php'; ?>

@@ -19,11 +19,11 @@ final class DefaultController extends AppController
         $db = Database::getConnection();
         $userId = (int) $_SESSION['user_id'];
 
-        // Tab, search and sort come from the query string; only whitelisted
-        // values are accepted, everything else falls back to the defaults.
+        // Tab and sort come from the query string; only whitelisted values
+        // are accepted, everything else falls back to the defaults. The
+        // search box filters purely client-side over the full list.
         $tab = in_array($_GET['tab'] ?? '', ['all', 'soon', 'low'], true)
             ? ($_GET['tab'] ?? 'all') : 'all';
-        $query = trim((string) ($_GET['q'] ?? ''));
         $sort = in_array($_GET['sort'] ?? '', ['expiry', 'name', 'category'], true)
             ? ($_GET['sort'] ?? 'expiry') : 'expiry';
 
@@ -35,7 +35,7 @@ final class DefaultController extends AppController
             'low' => (int) $stats['low'],
         ];
 
-        $items = $this->fetchItems($db, $userId, $tab, $query, $sort);
+        $items = $this->fetchItems($db, $userId, $tab, $sort);
         $lowItems = $this->fetchLowItems($db, $userId);
 
         $this->render('home', [
@@ -43,7 +43,6 @@ final class DefaultController extends AppController
             'stats' => $stats,
             'tab' => $tab,
             'tabCounts' => $tabCounts,
-            'query' => $query,
             'sort' => $sort,
             'items' => $items,
             'lowItems' => $lowItems,
@@ -199,9 +198,10 @@ final class DefaultController extends AppController
     }
 
     /**
-     * Pantry rows for the active tab, with optional search and sorting.
+     * Pantry rows for the active tab (the full list — searching is
+     * done client-side over these rows).
      */
-    private function fetchItems(\PDO $db, int $userId, string $tab, string $query, string $sort): array
+    private function fetchItems(\PDO $db, int $userId, string $tab, string $sort): array
     {
         $conditions = ['user_id = :user_id'];
         $parameters = ['user_id' => $userId];
@@ -210,10 +210,6 @@ final class DefaultController extends AppController
             $conditions[] = "expires_on IS NOT NULL AND expires_on < CURRENT_DATE + INTERVAL '7 days'";
         } elseif ($tab === 'low') {
             $conditions[] = 'low_stock_threshold IS NOT NULL AND quantity <= low_stock_threshold';
-        }
-        if ($query !== '') {
-            $conditions[] = 'name ILIKE :search';
-            $parameters['search'] = '%' . $query . '%';
         }
 
         $orderBy = match ($sort) {
@@ -226,8 +222,7 @@ final class DefaultController extends AppController
             'SELECT id, name, quantity, unit, storage, category, expires_on, low_stock_threshold
              FROM ingredients
              WHERE ' . implode(' AND ', $conditions) . '
-             ORDER BY ' . $orderBy . '
-             LIMIT 50',
+             ORDER BY ' . $orderBy,
         );
         $statement->execute($parameters);
 
