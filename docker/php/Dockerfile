@@ -35,3 +35,10 @@ RUN { \
     } > /usr/local/etc/php/conf.d/mealplanner.ini
 
 COPY . .
+
+# Generates vendor/autoload.php on first boot (the app volume shadows the
+# image, so it must be created at runtime, not build time).
+COPY docker/php/entrypoint.sh /usr/local/bin/app-entrypoint.sh
+RUN chmod +x /usr/local/bin/app-entrypoint.sh
+ENTRYPOINT ["app-entrypoint.sh"]
+CMD ["php-fpm"]

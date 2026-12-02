@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Default development account: admin@admin.com / adminadmin
-INSERT INTO users (email, password, name)
-VALUES ('admin@admin.com', '$2y$10$TXDA.YGESycqn9CprJSGa.Io4vwJTVS84zArR.Rt8om4oYiM/6Uwy', 'admin');
+-- Demo accounts.
+INSERT INTO users (email, password, name) VALUES
+    ('admin@admin.com',  '$2y$10$C/otFp.GM8S0F1EqkcwLBugedczHhcdhjpK5llq5NBAIp6N4173bW', 'admin admiński'),
+    ('marcin@marcin.com', '$2y$10$LuXLUBl9fYUhqyBFiKn4DeWxUoF0vmmyY3HtjCMWdgfdQ53sf82ni', 'marcin');

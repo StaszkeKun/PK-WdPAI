@@ -157,6 +157,14 @@
     --shadow-md: 0 12px 28px -20px rgba(0, 0, 0, 0.8);
 }
 
+/* The hidden attribute must always win: components below set their own
+   display (flex/grid), which would otherwise override the browser's
+   [hidden] rule and keep "hidden" elements visible (recipe search,
+   filter panels). */
+[hidden] {
+    display: none !important;
+}
+
 /* ==========================================================================
    1c. WCAG high-contrast mode
    --------------------------------------------------------------------------
@@ -908,23 +916,22 @@ input[type="checkbox"] {
     color: var(--clr-text-muted);
 }
 
-.search-lg kbd {
-    flex: none;
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-sm);
-    background-color: var(--clr-surface);
-    font-family: var(--font-sans);
-    font-size: var(--fs-xs);
-    color: var(--clr-text-muted);
-}
-
 .filter-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: var(--sp-4);
+    /* One line: tag pills and dropdowns scroll sideways on narrow screens. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--sp-1);
+    scrollbar-width: thin;
+}
+
+.filter-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex: none;
 }
 
 .pills {
@@ -1466,12 +1473,6 @@ input[type="checkbox"] {
     height: 30px;
 }
 
-/* Instant search: hidden pantry rows must stay hidden in both the table
-   and the mobile card layout. */
-tr[data-pantry-row][hidden] {
-    display: none;
-}
-
 /* ==========================================================================
    9. Toolbars and tabs
    ========================================================================== */
@@ -1784,6 +1785,93 @@ tr[data-pantry-row][hidden] {
     background-color: var(--clr-surface);
     font-size: var(--fs-xs);
     color: var(--clr-text-soft);
+}
+
+/* Expandable filter panels (cuisine, ingredient on /recipes).
+   Panels sit in normal flow under the filter bar, so they can never be
+   clipped by the bar's horizontal scroll. */
+.filter-trigger {
+    gap: 0.4rem;
+}
+
+.filter-trigger svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+}
+
+/* Active trigger uses the standard pill "is-active" fill (green with
+   on-primary text); the count badge inverts so it stays readable on it. */
+.filter-trigger.is-active .filter-count {
+    background-color: var(--clr-on-primary);
+    color: var(--clr-primary);
+}
+
+.filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--clr-primary);
+    color: var(--clr-on-primary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.filter-panel {
+    margin-top: var(--sp-3);
+    padding: var(--sp-3);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-md);
+    background-color: var(--clr-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--sp-1) var(--sp-3);
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.filter-panel-grid--wide {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 38px;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    color: var(--clr-text);
+    cursor: pointer;
+}
+
+.filter-option:hover {
+    background-color: var(--clr-surface);
+}
+
+.filter-option input {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    accent-color: var(--clr-primary);
+}
+
+@media (max-width: 720px) {
+    .filter-panel-grid,
+    .filter-panel-grid--wide {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-height: 300px;
+    }
 }
 
 .field-row {
@@ -2336,8 +2424,6 @@ tr[data-pantry-row][hidden] {
     }
 
     .filter-bar {
-        flex-direction: column;
-        align-items: flex-start;
         gap: var(--sp-3);
     }
 
@@ -2352,10 +2438,6 @@ tr[data-pantry-row][hidden] {
 
     .search-lg input {
         font-size: var(--fs-base);
-    }
-
-    .search-lg kbd {
-        display: none;
     }
 
     .section-title {
@@ -2674,10 +2756,6 @@ tr[data-pantry-row][hidden] {
 
 /* The hidden attribute must win over the grid display above,
    otherwise the popover would always be visible. */
-.profile-popover[hidden] {
-    display: none;
-}
-
 .profile-menu.is-open .avatar--button {
     border-color: var(--clr-primary);
 }

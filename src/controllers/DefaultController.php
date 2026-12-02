@@ -96,9 +96,11 @@ final class DefaultController extends AppController
             $lowThreshold = (float) $lowThresholdRaw;
         }
 
+        $catalogIngredientId = $this->resolveCatalogIngredient($name);
+
         Database::getConnection()->prepare(
-            'INSERT INTO ingredients (user_id, name, quantity, unit, storage, category, expires_on, low_stock_threshold)
-             VALUES (:user_id, :name, :quantity, :unit, :storage, :category, :expires_on, :low_threshold)',
+            'INSERT INTO ingredients (user_id, name, quantity, unit, storage, category, expires_on, low_stock_threshold, catalog_ingredient_id)
+             VALUES (:user_id, :name, :quantity, :unit, :storage, :category, :expires_on, :low_threshold, :catalog_ingredient_id)',
         )->execute([
             'user_id' => (int) $_SESSION['user_id'],
             'name' => $name,
@@ -108,6 +110,7 @@ final class DefaultController extends AppController
             'category' => $category,
             'expires_on' => $expiresOn !== '' ? $expiresOn : null,
             'low_threshold' => $lowThreshold,
+            'catalog_ingredient_id' => $catalogIngredientId,
         ]);
 
         $this->flash('pantry_success', sprintf('%s added to your pantry.', $name));
@@ -168,6 +171,28 @@ final class DefaultController extends AppController
             $this->flash('pantry_error', 'That item could not be found.');
         }
         $this->redirect('/');
+    }
+
+    /**
+     * Resolves a free-text pantry item name to a catalog ingredient by
+     * canonical name or alias; returns null when unknown (the recipe
+     * matcher then falls back to fuzzy text matching).
+     */
+    private function resolveCatalogIngredient(string $name): ?int
+    {
+        $statement = Database::getConnection()->prepare(
+            'SELECT id
+             FROM (
+                 SELECT id FROM catalog_ingredients WHERE LOWER(name) = LOWER(:name)
+                 UNION ALL
+                 SELECT catalog_ingredient_id FROM catalog_aliases WHERE LOWER(alias) = LOWER(:name)
+             ) s
+             LIMIT 1',
+        );
+        $statement->execute(['name' => $name]);
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : (int) $id;
     }
 
     /**

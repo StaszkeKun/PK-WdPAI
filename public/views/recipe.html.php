@@ -1,203 +1,156 @@
 <?php
+/**
+ * Recipe detail page, rendered from the database.
+ *
+ * Variables from RecipeController::show():
+ * - $recipe      — the recipe row with pantry-match counts,
+ * - $ingredients — ingredient rows with a match level (exact/family/category/fuzzy/null),
+ * - $steps       — ordered instructions,
+ * - $tags        — recipe tags.
+ */
 
 $activeNav = 'recipes';
 require __DIR__ . '/partials/layout-start.html.php';
+
+$haveCount = 0;
+foreach ($ingredients as $ingredient) {
+    // Fuzzy "maybe" matches don't count as having the ingredient.
+    if ($ingredient['level'] !== null && $ingredient['level'] !== 'fuzzy') {
+        $haveCount++;
+    }
+}
+
+/** Badge class and label for one ingredient's pantry match level. */
+$matchBadge = static function (?string $level, ?string $pantryName): array {
+    switch ($level) {
+        case 'exact':
+            return ['badge--ok', 'Have it'];
+        case 'family':
+            return ['badge--warn', 'Substitute: ' . $pantryName];
+        case 'category':
+            return ['badge--danger', 'Risky swap: ' . $pantryName];
+        case 'fuzzy':
+            return ['badge--warn', 'Maybe: ' . $pantryName];
+        default:
+            return ['', 'Missing'];
+    }
+};
 ?>
                     <header class="page-head">
                         <div>
-                            <p class="page-eyebrow">Recipe / #<?= htmlspecialchars((string) $recipeId) ?></p>
-                            <h1 class="page-title">Lemon &amp; spinach pasta</h1>
-                            <p class="meta-line mt-3">
-                                <span>20 min</span>
-                                <span>Easy</span>
-                                <span>4 servings</span>
-                            </p>
-                            <p class="page-sub">
-                                A bright, green pasta built around spinach and feta that are already
-                                waiting in the fridge.
-                            </p>
+                            <p class="page-eyebrow">RECIPE<?= ($recipe['cuisine'] ?? '') !== '' && $recipe['cuisine'] !== null ? ' · ' . htmlspecialchars($recipe['cuisine']) : '' ?></p>
+                            <h1 class="page-title"><?= htmlspecialchars($recipe['title']) ?></h1>
+                            <p class="page-sub"><?= htmlspecialchars((string) $recipe['description']) ?></p>
                         </div>
                         <div class="page-actions">
-                            <a class="btn btn--ghost" href="#">Share</a>
-                            <a class="btn btn--primary" href="#">Save recipe</a>
+                            <a class="btn btn--soft" href="/recipes">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m15 6-6 6 6 6"></path>
+                                </svg>
+                                All recipes
+                            </a>
                         </div>
                     </header>
 
-                    <div class="split">
-                        <div class="stack">
-                            <div class="media media--wide">Dish photo</div>
-
-                            <section class="card">
-                                <div class="card-head">
-                                    <h2 class="card-title">Ingredients</h2>
-                                    <span class="card-hint">4 servings</span>
-                                </div>
-                                <div class="card-body card-body--flush">
-                                    <table class="table table--ingredients">
-                                        <thead>
-                                            <tr>
-                                                <th class="col-amount">Amount</th>
-                                                <th>Ingredient</th>
-                                                <th>Notes</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td class="is-nowrap cell-strong">250 g</td>
-                                                <td class="cell-title">Penne pasta</td>
-                                                <td class="cell-muted">from the dry cupboard</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="is-nowrap cell-strong">200 g</td>
-                                                <td class="cell-title">Baby spinach</td>
-                                                <td class="cell-muted">washed, tough stems removed</td>
-                                            </tr>
-                                            <tr class="row--attention">
-                                                <td class="is-nowrap cell-strong">150 g</td>
-                                                <td class="cell-title">Feta cheese</td>
-                                                <td class="cell-muted">crumbled — expires this week</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="is-nowrap cell-strong">1</td>
-                                                <td class="cell-title">Lemon</td>
-                                                <td class="cell-muted">zest and juice</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="is-nowrap cell-strong">2 cloves</td>
-                                                <td class="cell-title">Garlic</td>
-                                                <td class="cell-muted">thinly sliced</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="is-nowrap cell-strong">2 tbsp</td>
-                                                <td class="cell-title">Olive oil</td>
-                                                <td class="cell-muted">&nbsp;</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="card-foot">
-                                    <span>Makes enough for four</span>
-                                    <a class="link" href="#">Add missing to list</a>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-head">
-                                    <h2 class="card-title">Method</h2>
-                                    <span class="card-hint">about 20 minutes</span>
-                                </div>
-                                <div class="card-body">
-                                    <ol class="steps">
-                                        <li>
-                                            <div>
-                                                <strong>Cook the pasta</strong>
-                                                Boil it in well-salted water until al dente, then keep a cup
-                                                of the cooking water before draining.
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div>
-                                                <strong>Wilt the spinach</strong>
-                                                Warm the olive oil, add the garlic for thirty seconds, then the
-                                                spinach until it has just collapsed.
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div>
-                                                <strong>Bring it together</strong>
-                                                Toss the pasta with the spinach, lemon zest and juice, loosening
-                                                the sauce with a splash of the cooking water.
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div>
-                                                <strong>Finish and serve</strong>
-                                                Fold through the feta, season to taste and eat straight away
-                                                while the spinach is still bright.
-                                            </div>
-                                        </li>
-                                    </ol>
-                                </div>
-                            </section>
+                    <section class="stats" aria-label="Recipe summary">
+                        <div class="stat">
+                            <div class="stat-body">
+                                <span class="stat-value"><?= (int) $recipe['time_minutes'] ?></span>
+                                <span class="stat-label">Minutes</span>
+                            </div>
+                            <span class="stat-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="8.5"></circle>
+                                    <path d="M12 7.5V12l3 2"></path>
+                                </svg>
+                            </span>
                         </div>
+                        <div class="stat">
+                            <div class="stat-body">
+                                <span class="stat-value"><?= (int) $recipe['servings'] ?></span>
+                                <span class="stat-label">Servings</span>
+                            </div>
+                            <span class="stat-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 3h12M7 3v5a5 5 0 0 0 10 0V3M12 13v8M8.5 21h7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-body">
+                                <span class="stat-value"><?= $haveCount ?>/<?= count($ingredients) ?></span>
+                                <span class="stat-label">In your pantry</span>
+                            </div>
+                            <span class="stat-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"></path>
+                                    <path d="M4 8.5 12 13l8-4.5M12 13v7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </section>
+
+                    <div class="section split">
+                        <section class="card">
+                            <div class="card-head">
+                                <h2 class="card-title">Ingredients</h2>
+                                <span class="badge badge--ok"><span class="badge-dot"></span><?= $haveCount ?> of <?= count($ingredients) ?> ready</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="check-list">
+<?php foreach ($ingredients as $ingredient):
+    [$badgeClass, $badgeLabel] = $matchBadge($ingredient['level'], $ingredient['pantry_name']);
+    $isHaveIt = $ingredient['level'] !== null && $ingredient['level'] !== 'fuzzy';
+?>
+                                    <label>
+                                        <input type="checkbox"<?= $isHaveIt ? ' checked' : '' ?> disabled>
+                                        <span>
+                                            <?= htmlspecialchars($ingredient['name']) ?>
+<?php if ($ingredient['quantity'] !== null && $ingredient['quantity'] !== ''): ?>
+                                            <span class="cell-muted">· <?= htmlspecialchars($ingredient['quantity']) ?></span>
+<?php endif; ?>
+<?php if ($badgeClass !== ''): ?>
+                                            <span class="badge <?= $badgeClass ?>"><span class="badge-dot"></span><?= htmlspecialchars($badgeLabel) ?></span>
+<?php else: ?>
+                                            <span class="cell-muted"><?= htmlspecialchars($badgeLabel) ?></span>
+<?php endif; ?>
+                                        </span>
+                                    </label>
+<?php endforeach; ?>
+                                </div>
+                            </div>
+                        </section>
 
                         <aside class="stack">
                             <section class="card">
                                 <div class="card-head">
-                                    <h2 class="card-title">Add to plan</h2>
-                                </div>
-                                <div class="card-body stack stack--sm">
-                                    <div class="field">
-                                        <label class="field-label" for="plan-day">Day</label>
-                                        <select class="select" id="plan-day">
-                                            <option>Monday</option>
-                                            <option>Tuesday</option>
-                                            <option>Wednesday</option>
-                                            <option>Thursday</option>
-                                        </select>
-                                    </div>
-                                    <div class="field-row">
-                                        <div class="field">
-                                            <label class="field-label" for="plan-meal">Meal</label>
-                                            <select class="select" id="plan-meal">
-                                                <option>Dinner</option>
-                                                <option>Lunch</option>
-                                            </select>
-                                        </div>
-                                        <div class="field">
-                                            <label class="field-label" for="plan-servings">Servings</label>
-                                            <input class="input" id="plan-servings" type="text" value="4">
-                                        </div>
-                                    </div>
-                                    <button class="btn btn--primary btn--block" type="button">Add to plan</button>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-head">
-                                    <h2 class="card-title">Details</h2>
+                                    <h2 class="card-title">Tags</h2>
                                 </div>
                                 <div class="card-body">
-                                    <dl class="meta-list">
-                                        <div>
-                                            <dt>Prep</dt>
-                                            <dd>10 min</dd>
-                                        </div>
-                                        <div>
-                                            <dt>Cook</dt>
-                                            <dd>15 min</dd>
-                                        </div>
-                                        <div>
-                                            <dt>Serves</dt>
-                                            <dd>4</dd>
-                                        </div>
-                                        <div>
-                                            <dt>Difficulty</dt>
-                                            <dd>Easy</dd>
-                                        </div>
-                                    </dl>
+                                    <div class="pills">
+<?php foreach ($tags as $tag): ?>
+                                        <a class="pill" href="/recipes?tag=<?= htmlspecialchars($tag['slug']) ?>"><?= htmlspecialchars($tag['name']) ?></a>
+<?php endforeach; ?>
+                                    </div>
                                 </div>
                             </section>
 
                             <section class="card">
                                 <div class="card-head">
-                                    <h2 class="card-title">Good to know</h2>
+                                    <h2 class="card-title">How to cook it</h2>
                                 </div>
-                                <div class="card-body stack stack--sm text-sm muted">
-                                    <p>
-                                        Uses the spinach and feta that are closest to their date — no
-                                        extra shopping needed.
-                                    </p>
-                                    <div class="chips mt-3">
-                                        <span class="chip">weeknight</span>
-                                        <span class="chip">vegetarian</span>
-                                        <span class="chip">leftovers</span>
-                                    </div>
-                                </div>
-                                <div class="card-foot">
-                                    <a class="link" href="/recipes">Back to recipe book</a>
+                                <div class="card-body">
+                                    <ol class="steps">
+<?php foreach ($steps as $step): ?>
+                                        <li><?= htmlspecialchars($step['instruction']) ?></li>
+<?php endforeach; ?>
+                                    </ol>
                                 </div>
                             </section>
                         </aside>
                     </div>
+
+                    <p class="page-footnote">
+                        Missing something? Swap in whatever you have — recipes are a starting point, not a rulebook.
+                    </p>
 <?php require __DIR__ . '/partials/layout-end.html.php'; ?>

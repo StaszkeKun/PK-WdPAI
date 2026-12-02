@@ -6,7 +6,7 @@
  * - $items    — pantry rows for the active tab/search/sort,
  * - $lowItems — items at or below their low-stock threshold,
  * - $tab, $query, $sort — active list filters,
- * - $units, $storages, $categories — quick-add form options,
+ * - $units, $storages, $categories — add-ingredient form options,
  * - $success / $error — flash messages from adding an item.
  */
 
@@ -129,7 +129,7 @@ $tabs = [
                                 <span class="recipe-banner-sub">Make lemon &amp; spinach pasta — it uses up 5 things you already have.</span>
                                 <span class="recipe-banner-disclaimer">Demo only — smart recipe recommendations based on your pantry are coming later.</span>
                             </span>
-                            <a class="btn btn--white" href="/recipes/1">View recipe</a>
+                            <a class="btn btn--white" href="/recipes">View recipe</a>
                         </div>
                     </div>
 
